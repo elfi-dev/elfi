@@ -1,6 +1,8 @@
 Changelog
 =========
 
+- Fix log-determinant scaling and positive-definiteness check in unbiased synthetic likelihood (`gaussian_syn_likelihood_ghurye_olkin`)
+
 0.8.8 (2026-10-08)
 ------------------
 - Add tools to handle simulation errors and limit simulation time
