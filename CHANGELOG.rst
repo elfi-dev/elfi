@@ -1,6 +1,10 @@
 Changelog
 =========
 
+Unreleased
+----------
+- Accept parameter names in the fixed values and axis bounds passed to ``plot_gp``.
+
 0.8.8 (2026-10-08)
 ------------------
 - Add tools to handle simulation errors and limit simulation time
