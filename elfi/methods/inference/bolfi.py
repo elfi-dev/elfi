@@ -395,10 +395,12 @@ class BayesianOptimization(ParameterInference):
         axes : matplotlib.axes.Axes, optional
         resol : int, optional
             Resolution of the plotted grid.
-        const : np.array, optional
-            Values for parameters in plots where held constant. Defaults to minimum evidence.
-        bounds: list of tuples, optional
-            List of tuples for axis boundaries.
+        const : dict or array-like, optional
+            Fixed values for each parameter, keyed by name or in model parameter order.
+            Defaults to the evidence point with the smallest discrepancy.
+        bounds : dict or sequence of tuples, optional
+            Axis limits for each parameter, keyed by name or in model parameter order.
+            Defaults to the surrogate model's bounds.
         true_params : dict, optional
             Dictionary containing parameter names with corresponding true parameter values.
 
