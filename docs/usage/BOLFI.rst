@@ -111,7 +111,7 @@ discrepancies. We’ll request only 100 evidence points (including the
 .. parsed-literal::
 
     INFO:elfi.methods.parameter_inference:BOLFI: Fitting the surrogate model...
-    INFO:elfi.methods.posteriors:Using optimized minimum value (-1.6146) of the GP discrepancy mean function as a threshold
+    INFO:elfi.methods.posteriors:Using -1.6146 as the threshold on the surrogate model's target scale (minimum of the GP predictive mean)
 
 
 .. parsed-literal::
@@ -195,8 +195,9 @@ BOLFI Posterior
 Above, the ``fit`` method returned a ``BolfiPosterior`` object
 representing a BOLFI posterior (please see the
 `paper <http://jmlr.csail.mit.edu/papers/v17/15-017.html>`__ for
-details). The ``fit`` method accepts a threshold parameter; if none is
-given, ELFI will use the minimum value of discrepancy estimate mean.
+details). The ``fit`` method accepts a threshold on the surrogate model's
+target scale. In this example the target is ``log_d``. If no threshold is
+given, ELFI uses the minimum of the GP predictive mean.
 Afterwards, one may request for a posterior with a different threshold:
 
 .. code:: ipython3
@@ -231,7 +232,7 @@ may be slow**.
 
 .. parsed-literal::
 
-    INFO:elfi.methods.posteriors:Using optimized minimum value (-1.6146) of the GP discrepancy mean function as a threshold
+    INFO:elfi.methods.posteriors:Using -1.6146 as the threshold on the surrogate model's target scale (minimum of the GP predictive mean)
     INFO:elfi.methods.mcmc:NUTS: Performing 1000 iterations with 500 adaptation steps.
     INFO:elfi.methods.mcmc:NUTS: Adaptation/warmup finished. Sampling...
     INFO:elfi.methods.mcmc:NUTS: Acceptance ratio: 0.423. After warmup 68 proposals were outside of the region allowed by priors and rejected, decreasing acceptance ratio.
