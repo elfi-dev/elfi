@@ -1,6 +1,10 @@
 Changelog
 =========
 
+Unreleased
+----------
+- Clarify that the BOLFI posterior threshold is on the surrogate model's target scale.
+
 0.8.8 (2026-10-08)
 ------------------
 - Add tools to handle simulation errors and limit simulation time
