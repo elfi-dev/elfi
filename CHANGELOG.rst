@@ -1,6 +1,9 @@
 Changelog
 =========
 
+- Add support for Python 3.13 and 3.14
+- Drop support for Python 3.9 and 3.10
+
 0.8.8 (2026-10-08)
 ------------------
 - Add tools to handle simulation errors and limit simulation time
