@@ -1,7 +1,7 @@
 Changelog
 =========
 
-- Add support for Python 3.13 and 3.14
+- Add support for Python 3.13
 - Drop support for Python 3.9 and 3.10
 
 0.8.8 (2026-10-08)
