@@ -1,7 +1,13 @@
 Changelog
 =========
 
+
+Unreleased
+----------
 - Fix log-determinant scaling and positive-definiteness check in unbiased synthetic likelihood (`gaussian_syn_likelihood_ghurye_olkin`)
+- Clarify that the BOLFI posterior threshold is on the surrogate model's target scale.
+- Add support for Python 3.13
+- Drop support for Python 3.9 and 3.10
 
 0.8.8 (2026-10-08)
 ------------------
