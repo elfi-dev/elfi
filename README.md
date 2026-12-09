@@ -45,7 +45,7 @@ is preferable.
 Installation with pip
 ---------------------
 
-ELFI requires Python 3.9 or greater. You can install ELFI by typing in your terminal:
+ELFI requires Python 3.11 - 3.14. You can install ELFI by typing in your terminal:
 
 ```
 pip install elfi
