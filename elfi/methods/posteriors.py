@@ -46,8 +46,8 @@ class BolfiPosterior:
         model : elfi.bo.gpy_regression.GPyRegression
             Instance of the surrogate model
         threshold : float, optional
-            The threshold value used in the calculation of the posterior, see the BOLFI paper
-            for details. By default, the minimum value of discrepancy estimate mean is used.
+            The posterior threshold on the surrogate model's target scale. By default, BOLFI
+            uses the minimum of the GP predictive mean.
         prior : ScipyLikeDistribution, optional
             By default uniform distribution within model bounds.
         seed : int, optional
@@ -74,8 +74,8 @@ class BolfiPosterior:
                 maxiter=self.max_opt_iters,
                 random_state=self.random_state)
             self.threshold = minval
-            logger.info("Using optimized minimum value (%.4f) of the GP discrepancy mean "
-                        "function as a threshold" % (self.threshold))
+            logger.info("Using %.4f as the threshold on the surrogate model's target scale "
+                        "(minimum of the GP predictive mean)", self.threshold)
 
     def rvs(self, size=None, random_state=None):
         """Sample the posterior.

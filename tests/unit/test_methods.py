@@ -69,7 +69,7 @@ def test_threshold_evolution_in_adaptive_threshold_smc(ma2):
 
 # A superficial test to compensate for test_inference.test_BOLFI not being run on Travis
 @pytest.mark.usefixtures('with_all_clients')
-def test_BOLFI_short(ma2, distribution_test):
+def test_BOLFI_short(ma2, distribution_test, caplog):
     # Log discrepancy tends to work better
     log_d = elfi.Operation(np.log, ma2['d'])
 
@@ -90,7 +90,10 @@ def test_BOLFI_short(ma2, distribution_test):
     assert bolfi.target_model.n_evidence == n + 5
     assert np.array_equal(bolfi.target_model._gp.X[:n, :], acq_x)
 
-    post = bolfi.extract_posterior()
+    with caplog.at_level('INFO', logger='elfi.methods.posteriors'):
+        post = bolfi.extract_posterior()
+    assert (f"Using {post.threshold:.4f} as the threshold on the surrogate model's target scale "
+            "(minimum of the GP predictive mean)") in caplog.messages
 
     distribution_test(post, rvs=(acq_x[0, :], acq_x[1:2, :], acq_x[2:4, :]))
 
