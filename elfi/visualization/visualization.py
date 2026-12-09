@@ -1,6 +1,7 @@
 """This module includes common functions for visualization."""
 
 from collections import OrderedDict
+from collections.abc import Mapping
 
 import matplotlib.pyplot as plt
 import numpy as np
@@ -434,10 +435,12 @@ def plot_gp(gp, parameter_names, axes=None, resol=50,
     axes : plt.Axes or arraylike of plt.Axes
     resol : int, optional
         Resolution of the plotted grid.
-    const : np.array, optional
-        Values for parameters in plots where held constant. Defaults to minimum evidence.
-    bounds: list of tuples, optional
-        List of tuples for axis boundaries.
+    const : dict or array-like, optional
+        Fixed values for each parameter, keyed by name or in model parameter order.
+        Defaults to the evidence point with the smallest discrepancy.
+    bounds : dict or sequence of tuples, optional
+        Axis limits for each parameter, keyed by name or in model parameter order.
+        Defaults to the surrogate model's bounds.
     true_params : dict, optional
         Dictionary containing parameter names with corresponding true parameter values.
 
@@ -446,6 +449,12 @@ def plot_gp(gp, parameter_names, axes=None, resol=50,
     axes : np.array of plt.Axes
 
     """
+    if isinstance(const, Mapping):
+        const = np.array([const[name] for name in parameter_names], dtype=float)
+    bounds = bounds or gp.bounds
+    if isinstance(bounds, Mapping):
+        bounds = [bounds[name] for name in parameter_names]
+
     n_plots = gp.input_dim
     shape = (n_plots, n_plots)
     axes, kwargs = _create_axes(axes, shape, **kwargs)
@@ -456,7 +465,6 @@ def plot_gp(gp, parameter_names, axes=None, resol=50,
     x_evidence_failed = gp.X[~valid_inds]
     if const is None:
         const = x_evidence[np.argmin(y_evidence), :]
-    bounds = bounds or gp.bounds
 
     cmap = plt.cm.get_cmap("Blues")
     for ix in range(n_plots):
