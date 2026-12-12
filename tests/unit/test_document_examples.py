@@ -75,3 +75,26 @@ def test_implementing_new_algorithm():
     custom_method.iterate()
     assert custom_method.finished
     custom_method.extract_result()
+
+
+def test_simulator_loads_files_by_batch_index(tmp_path):
+    import numpy as np
+
+    import elfi
+
+    for index in range(3):
+        np.save(tmp_path / f"simulation_{index}.npy", np.array([float(index)]))
+
+    def read_simulation(theta, batch_size, random_state, meta):
+        return np.load(tmp_path / f"simulation_{meta['batch_index']}.npy")
+
+    model = elfi.ElfiModel()
+    theta = elfi.Prior('uniform', 0, 1, model=model, name='theta')
+    sim = elfi.Simulator(read_simulation, theta, observed=np.array([0.0]), name='sim')
+    sim.uses_meta = True
+    distance = elfi.Distance('euclidean', sim, name='distance')
+    sampler = elfi.Rejection(
+        distance, output_names=['sim'], batch_size=1, max_parallel_batches=1, seed=0)
+
+    sample = sampler.sample(3, threshold=3)
+    np.testing.assert_array_equal(sample.outputs['sim'], [0.0, 1.0, 2.0])
