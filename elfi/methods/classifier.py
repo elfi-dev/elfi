@@ -1,6 +1,7 @@
 """Implementations for ratio estimation classifiers."""
 
 import abc
+from inspect import signature
 
 import numpy as np
 from GPy.kern import RBF
@@ -76,7 +77,7 @@ class LogisticRegression(Classifier):
         """Initialize a logistic regression classifier."""
         self.config = self._resolve_config(config)
         self.class_min = self._resolve_class_min(class_min)
-        self.model = LogReg(**self.config)
+        self.model = LogReg(**self._sklearn_config())
         self.scaler = StandardScaler()
 
     def fit(self, X, y):
@@ -112,6 +113,25 @@ class LogisticRegression(Classifier):
         """Resolve a config for logistic regression classifier."""
         if not isinstance(config, dict):
             config = self._default_config()
+        return config
+
+    def _sklearn_config(self):
+        """Translate legacy penalty options for scikit-learn 1.10 and later."""
+        if 'penalty' not in self.config or 'penalty' in signature(LogReg).parameters:
+            return self.config
+
+        config = self.config.copy()
+        penalty = config.pop('penalty')
+        if penalty in ('l1', 'l2'):
+            config['l1_ratio'] = 1.0 if penalty == 'l1' else 0.0
+        elif penalty is None or penalty == 'none':
+            config.pop('C', None)
+            config.update(alpha=0.0, l1_ratio=0.0)
+        elif penalty == 'elasticnet':
+            if config.get('l1_ratio') is None:
+                raise ValueError('l1_ratio must be specified when penalty is elasticnet.')
+        else:
+            raise ValueError('Unknown logistic regression penalty: {!r}'.format(penalty))
         return config
 
     def _resolve_class_min(self, class_min):
