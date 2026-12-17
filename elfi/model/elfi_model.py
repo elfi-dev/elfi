@@ -894,6 +894,28 @@ class Simulator(StochasticMixin, ObservableMixin, NodeReference):
     """A simulator node of an ELFI graph.
 
     Simulator nodes are stochastic and may have observed data in the model.
+
+    Notes
+    -----
+    Set ``sim.uses_meta = True`` on a simulator node to pass a ``meta`` keyword
+    argument to its callable. ``meta['batch_index']`` is the zero-based index
+    of the batch. All simulations in a batch share this index. For rejection
+    sampling with a separate input file for each simulation, use
+    ``batch_size=1`` when creating the :class:`elfi.Rejection` sampler.
+
+    Examples
+    --------
+    A simulator that loads a NumPy file for each batch can use the index in
+    its filename::
+
+        import elfi
+        import numpy as np
+
+        def read_simulation(theta, batch_size, random_state, meta):
+            return np.load(f"simulation_{meta['batch_index']}.npy")
+
+        sim = elfi.Simulator(read_simulation, theta, observed=observed)
+        sim.uses_meta = True
     """
 
     def __init__(self, fn, *params, **kwargs):
@@ -903,6 +925,7 @@ class Simulator(StochasticMixin, ObservableMixin, NodeReference):
         ----------
         fn : callable
             Simulator function with a signature `sim(*params, batch_size, random_state)`
+            and an additional `meta` keyword when `uses_meta` is enabled.
         params
             Input parameters for the simulator.
         kwargs
