@@ -3,6 +3,7 @@ Changelog
 
 Unreleased
 ----------
+- Accept parameter names in the fixed values and axis bounds passed to ``plot_gp``.
 - Clarify that the BOLFI posterior threshold is on the surrogate model's target scale.
 - Add support for Python 3.13
 - Drop support for Python 3.9 and 3.10
