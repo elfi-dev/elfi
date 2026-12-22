@@ -154,24 +154,30 @@ def gaussian_syn_likelihood_ghurye_olkin(ssx, ssy):
     """
     n, d = ssx.shape
     mu = np.mean(ssx, 0)
-    Sigma = np.cov(np.transpose(ssx))
-    ssy = ssy.reshape((-1, 1))
+    Sigma = np.atleast_2d(np.cov(ssx, rowvar=False))
+    ssy = np.asarray(ssy).reshape((-1, 1))
     mu = mu.reshape((-1, 1))
 
-    psi = np.subtract((n - 1) * Sigma,
-                      (np.matmul(ssy - mu, np.transpose(ssy - mu))
-                      / (1 - 1/n)))
+    M = (n - 1) * Sigma
+    psi = M - np.matmul(ssy - mu, np.transpose(ssy - mu)) / (1 - 1 / n)
 
     try:
-        _, logdet_sigma = np.linalg.slogdet(Sigma)
-        _, logdet_psi = np.linalg.slogdet(psi)
-        A = wcon(d, n-2) - wcon(d, n-1) - 0.5*d*math.log(1 - 1/n)
-        B = -0.5 * (n-d-2) * (math.log(n-1) + logdet_sigma)
-        C = 0.5 * (n-d-3) * logdet_psi
-        loglik = -0.5*d*math.log(2*math.pi) + A + B + C
+        L_M = np.linalg.cholesky(M)
     except np.linalg.LinAlgError:
         logger.warning('Unable to compute logpdf due to poor sample cov.')
-        loglik = -math.inf
+        return np.array([-math.inf])
+
+    try:
+        L_psi = np.linalg.cholesky(psi)
+    except np.linalg.LinAlgError:
+        return np.array([-math.inf])
+
+    logdet_M = 2 * np.sum(np.log(np.diag(L_M)))
+    logdet_psi = 2 * np.sum(np.log(np.diag(L_psi)))
+    A = wcon(d, n - 2) - wcon(d, n - 1) - 0.5 * d * math.log(1 - 1 / n)
+    B = -0.5 * (n - d - 2) * logdet_M
+    C = 0.5 * (n - d - 3) * logdet_psi
+    loglik = -0.5 * d * math.log(2 * math.pi) + A + B + C
 
     return np.array([loglik])
 
