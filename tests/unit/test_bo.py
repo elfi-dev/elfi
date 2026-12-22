@@ -1,9 +1,48 @@
+import matplotlib.pyplot as plt
 import numpy as np
 import pytest
 
 import elfi
 import elfi.methods.bo.acquisition as acquisition
 from elfi.methods.bo.gpy_regression import GPyRegression
+
+
+@pytest.mark.parametrize('style', ['named', 'positional', 'default_bounds'])
+def test_plot_gp_parameters(style, monkeypatch):
+    """Give named and existing inputs the same panel axes and predictor grids."""
+    model = elfi.new_model(set_default=False)
+    priors = [elfi.Prior('uniform', model=model, name=name) for name in ('a', 'b', 'c')]
+    target = elfi.Operation(lambda a, b, c: a + b + c, *priors, name='distance')
+    bounds = {'c': (3.0, 3.5), 'b': (2.0, 2.5), 'a': (1.0, 1.5)}
+    optimizer = elfi.BayesianOptimization(target, initial_evidence=0, bounds=bounds)
+    optimizer.target_model.update(
+        np.array([[1.1, 2.1, 3.1], [1.4, 2.4, 3.4]]), np.array([0.5, 1.5])
+    )
+    predictors = []
+
+    def predict_mean(points):
+        predictors.append(points)
+        return points.sum(axis=1)
+
+    monkeypatch.setattr(optimizer.target_model, 'predict_mean', predict_mean)
+    const = {'c': 6, 'b': 5, 'a': 4} if style == 'named' else np.array([4., 5., 6.])
+    plot_bounds = {
+        'named': bounds,
+        'positional': [bounds[name] for name in ('a', 'b', 'c')],
+        'default_bounds': {},
+    }[style]
+    figure, axes = plt.subplots(3, 3)
+    try:
+        assert optimizer.plot_gp(axes=axes, resol=3, const=const, bounds=plot_bounds) is axes
+        assert [axes[i, i].get_xlim() for i in range(3)] == [
+            bounds['a'], bounds['b'], bounds['c']
+        ]
+        np.testing.assert_array_equal(predictors[0][:, 2], 6)
+        np.testing.assert_array_equal(predictors[1][:, 1], 5)
+        np.testing.assert_array_equal(predictors[2][:, 0], 4)
+        np.testing.assert_array_equal(np.unique(predictors[0][:, 0]), [1., 1.25, 1.5])
+    finally:
+        plt.close(figure)
 
 
 @pytest.mark.usefixtures('with_all_clients')
