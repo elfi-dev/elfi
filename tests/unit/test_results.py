@@ -43,6 +43,21 @@ def test_sample():
     sample.summary()
 
 
+def test_sample_covariance_uses_weights():
+    parameter_names = ['a', 'b']
+    samples = np.array([[0., 1., 2., 5.], [1., 3., 2., 0.]])
+    weights = np.array([1., 2., 3., 4.])
+    outputs = dict(zip(parameter_names, samples))
+
+    sample = elfi.methods.results.Sample(
+        method_name="TestRes", outputs=outputs, parameter_names=parameter_names)
+    assert np.allclose(sample.get_sample_covariance(), np.cov(samples))
+
+    weighted = elfi.methods.results.Sample(
+        method_name="TestRes", outputs=outputs, parameter_names=parameter_names, weights=weights)
+    assert np.allclose(weighted.get_sample_covariance(), np.cov(samples, aweights=weights))
+
+
 def test_mcmc_sample():
     n_chains = 3
     n_iters = 10
