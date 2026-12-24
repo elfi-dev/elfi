@@ -231,7 +231,7 @@ class Sample(ParameterInferenceResult):
     def get_sample_covariance(self):
         """Return covariance of samples."""
         vals = np.array(list(self.samples.values()))
-        cov_mat = np.cov(vals)
+        cov_mat = np.cov(vals, aweights=self.weights)
         return cov_mat
 
     def sample_quantiles(self, alpha=0.5):
