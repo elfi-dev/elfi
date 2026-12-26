@@ -3,6 +3,7 @@ Changelog
 
 Unreleased
 ----------
+- Sort adaptive distance discrepancies in the same order as the accepted samples.
 - Accept parameter names in the fixed values and axis bounds passed to ``plot_gp``.
 - Clarify that the BOLFI posterior threshold is on the surrogate model's target scale.
 - Add support for Python 3.13

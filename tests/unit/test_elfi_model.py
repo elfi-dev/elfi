@@ -183,6 +183,33 @@ class TestNodeReference:
 
 
 class TestAdaptiveDistance:
+    def test_discrepancies_match_samples(self, ma2):
+        ma2['d'].become(elfi.AdaptiveDistance(ma2['S1'], ma2['S2']))
+        rejection = elfi.Rejection(ma2['d'], batch_size=100, seed=1)
+        res = rejection.sample(100, n_sim=1000, bar=False)
+
+        sims = np.column_stack((res.outputs['S1'], res.outputs['S2']))
+        obs = np.column_stack((ma2['S1'].observed, ma2['S2'].observed))
+        weights = rejection.model['d'].state['w'][-1]
+        expected = np.linalg.norm((sims - obs) * weights, axis=1)
+
+        assert np.allclose(res.discrepancies, expected)
+        assert np.all(np.diff(res.discrepancies) >= 0)
+        assert res.threshold == res.discrepancies.max()
+
+    def test_smc_discrepancies_and_thresholds(self, ma2):
+        ma2['d'].become(elfi.AdaptiveDistance(ma2['S1'], ma2['S2']))
+        smc = elfi.AdaptiveDistanceSMC(ma2['d'], batch_size=100, seed=1)
+        res = smc.sample(50, 3, quantile=0.5, bar=False)
+
+        obs = np.column_stack((ma2['S1'].observed, ma2['S2'].observed))
+        for pop in res.populations:
+            sims = np.column_stack((pop.outputs['S1'], pop.outputs['S2']))
+            expected = np.linalg.norm((sims - obs) * pop.adaptive_distance_w, axis=1)
+
+            assert np.allclose(pop.outputs['d'], expected)
+            assert np.isclose(pop.threshold, expected.max())
+
     def test_add_data(self, ma2):
         ma2['d'].become(elfi.AdaptiveDistance(ma2['S1'], ma2['S2']))
         ma2['d'].init_state()
