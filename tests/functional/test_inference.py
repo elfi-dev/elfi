@@ -98,6 +98,18 @@ def test_smc_with_quantiles():
     check_inference_with_informative_data(res.samples, N, true_params)
 
 
+def test_smc_thresholds_after_quantiles():
+    m, _ = setup_ma2_with_informative_data()
+    smc = elfi.SMC(m['d'], batch_size=1000, seed=1)
+    smc.sample(100, quantiles=[0.5, 0.5], bar=False)
+
+    res = smc.sample(100, thresholds=[0.3, 0.2], bar=False)
+
+    assert len(res.populations) == 4
+    assert res.populations[2].discrepancies.max() <= 0.3
+    assert res.populations[3].discrepancies.max() <= 0.2
+
+
 @pytest.mark.usefixtures('with_all_clients')
 def test_adaptivethresholdsmc():
     m, true_params = setup_ma2_with_informative_data()

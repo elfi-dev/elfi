@@ -7,6 +7,7 @@ Unreleased
 - Clarify that the BOLFI posterior threshold is on the surrogate model's target scale.
 - Add support for Python 3.13
 - Drop support for Python 3.9 and 3.10
+- Fix continuing SMC with thresholds after sampling with quantiles.
 - Document the simulator batch index for reading precomputed simulation files.
 
 0.8.8 (2026-10-08)
