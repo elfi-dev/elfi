@@ -4,6 +4,7 @@ from collections import OrderedDict
 
 import numpy as np
 import pytest
+import scipy.stats as ss
 
 import elfi
 from elfi.examples import ma2
@@ -280,6 +281,26 @@ def check_rbsl(likelihood, n_sim, error_bound=.15):
 
     check_inference_with_informative_data(rbsl_res.samples, mcmc_iters,
                                           true_params, error_bound)
+
+
+@pytest.mark.parametrize('prior_args,bound,reference', [
+    (('uniform', 0, 1), [0, 1], ss.uniform()),
+    (('expon',), [0, np.inf], ss.expon()),
+    ((ss.weibull_max(1),), [-np.inf, 0], ss.weibull_max(1))])
+def test_bsl_logit_transform_bound(prior_args, bound, reference):
+    """Test that BSL samples from the prior when the likelihood is flat."""
+    m = elfi.ElfiModel()
+    t = elfi.Prior(*prior_args, model=m, name='t')
+    sim = elfi.Simulator(lambda t, batch_size=1, random_state=None: np.zeros(batch_size), t,
+                         observed=np.zeros(1), model=m)
+    elfi.Summary(lambda x: x, sim, model=m, name='s')
+
+    bsl = elfi.BSL(m, 10, likelihood=lambda ssx, ssy: np.array([0.0]), seed=1)
+    res = bsl.sample(6000, np.eye(1), params0=[reference.median()], burn_in=1000,
+                     logit_transform_bound=[bound], bar=False)
+
+    assert np.isclose(res.samples['t'].mean(), reference.mean(), atol=0.15)
+    assert np.isclose(res.samples['t'].std(), reference.std(), atol=0.15)
 
 
 def test_sbsl():
