@@ -469,13 +469,13 @@ class SmcSample(Sample):
             Plot the marginals of all populations
 
         """
-        if all is False:
-            super(SmcSample, self).plot_marginals()
-            return
-
         fontsize = kwargs.pop('fontsize', 13)
+        if all is False:
+            return super(SmcSample, self).plot_marginals(
+                selector=selector, bins=bins, axes=axes, **kwargs)
+
         for i, pop in enumerate(self.populations):
-            pop.plot_marginals(selector=selector, bins=bins, axes=axes)
+            pop.plot_marginals(selector=selector, bins=bins, axes=axes, **kwargs)
             plt.suptitle("Population {}".format(i), fontsize=fontsize)
 
     def plot_pairs(self, selector=None, bins=20, axes=None, all=False, **kwargs):
@@ -494,13 +494,13 @@ class SmcSample(Sample):
             Plot for all populations
 
         """
-        if all is False:
-            super(SmcSample, self).plot_marginals()
-            return
-
         fontsize = kwargs.pop('fontsize', 13)
+        if all is False:
+            return super(SmcSample, self).plot_pairs(
+                selector=selector, bins=bins, axes=axes, **kwargs)
+
         for i, pop in enumerate(self.populations):
-            pop.plot_pairs(selector=selector, bins=bins, axes=axes)
+            pop.plot_pairs(selector=selector, bins=bins, axes=axes, **kwargs)
             plt.suptitle("Population {}".format(i), fontsize=fontsize)
 
 
