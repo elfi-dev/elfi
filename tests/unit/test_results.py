@@ -1,7 +1,9 @@
+import matplotlib.pyplot as plt
 import numpy as np
 import pytest
 
 import elfi
+from elfi.methods.results import Sample, SmcSample
 
 
 def test_sample():
@@ -75,6 +77,22 @@ def test_mcmc_sample():
 
     assert hasattr(result, 'something')
     assert result.something_else == 'y'
+
+
+def test_smc_sample_plots():
+    outputs = dict(a=np.arange(10.), b=np.arange(10.)**2)
+    pop = Sample('SMC', outputs, ['a', 'b'])
+    sample = SmcSample('SMC', outputs, ['a', 'b'], populations=[pop], weights=np.ones(10))
+
+    assert sample.plot_pairs(fontsize=12).shape == (2, 2)
+    axes = sample.plot_marginals(selector=['b'], bins=3, fontsize=12)
+    assert axes[0].get_xlabel() == 'b'
+    assert len(axes[0].patches) == 3
+
+    for plot in (sample.plot_marginals, sample.plot_pairs):
+        plot(all=True, figsize=(8, 2), fontsize=12)
+        assert np.allclose(plt.gcf().get_size_inches(), (8, 2))
+    plt.close('all')
 
 
 @pytest.mark.parametrize('multivariate_model', [3], indirect=True)
