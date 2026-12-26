@@ -38,6 +38,18 @@ def test_gaussian_syn_likelihood_glasso():
     assert p_2 < p_1
 
 
+def test_gaussian_syn_likelihood_glasso_standardise():
+    ssx, test_1, _ = make_test_data()
+    scale = np.array([2, 10])
+    ssx, ssy = ssx * scale, test_1[0] * scale
+
+    loglik = pdf_methods.gaussian_syn_likelihood(ssx, ssy, shrinkage='glasso', penalty=1e-8,
+                                                 standardise=True)
+
+    expected = ss.multivariate_normal.logpdf(ssy, ssx.mean(0), np.cov(ssx, rowvar=False))
+    assert np.isclose(loglik, expected, atol=0.01)
+
+
 def test_gaussian_syn_likelihood_warton():
     ssx, test_1, test_2 = make_test_data()
 
